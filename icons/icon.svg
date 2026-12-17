@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A84FF" />
+      <stop offset="55%" stop-color="#007AFF" />
+      <stop offset="100%" stop-color="#5856D6" />
+    </linearGradient>
+    <radialGradient id="topGlow" cx="24%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <mask id="sunCut">
+      <rect x="0" y="0" width="24" height="24" fill="#FFFFFF" />
+      <path d="M6.2 19.2H14.6A3.6 3.6 0 0 0 15.2 12.1A4.5 4.5 0 0 0 6.7 11.2A3.3 3.3 0 0 0 6.2 19.2Z" fill="#000000" stroke="#000000" stroke-width="2.4" stroke-linejoin="round" />
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="112" ry="112" fill="url(#bgGrad)" />
+  <rect width="512" height="512" rx="112" ry="112" fill="url(#topGlow)" />
+  <rect x="3" y="3" width="506" height="506" rx="109" ry="109" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="4" />
+  <g transform="translate(72, 72) scale(15.3333)" stroke-linecap="round" stroke-linejoin="round">
+    <g mask="url(#sunCut)">
+      <circle cx="15.2" cy="8.6" r="2.95" fill="#FFD60A" stroke="#FFFFFF" stroke-width="1.25" />
+      <g stroke="#FFEB82" stroke-width="1.35">
+        <line x1="15.2" y1="4.25" x2="15.2" y2="2.95" />
+        <line x1="18.28" y1="5.52" x2="19.2" y2="4.6" />
+        <line x1="19.55" y1="8.6" x2="20.85" y2="8.6" />
+        <line x1="12.12" y1="5.52" x2="11.2" y2="4.6" />
+        <line x1="18.63" y1="11.28" x2="19.65" y2="12.08" />
+      </g>
+    </g>
+    <path d="M6.2 19.2H14.6A3.6 3.6 0 0 0 15.2 12.1A4.5 4.5 0 0 0 6.7 11.2A3.3 3.3 0 0 0 6.2 19.2Z" fill="#FFFFFF" fill-opacity="0.94" stroke="#FFFFFF" stroke-width="1.45" />
+  </g>
+</svg>

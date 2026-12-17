@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Survei Siting WMO-No. 8 (Annex 1.D)</title>
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="theme-color" content="#eef3fb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Siting WMO" />
+  <meta name="application-name" content="Siting WMO" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- jsPDF & AutoTable untuk Ekspor Laporan PDF Resmi -->
@@ -22,13 +35,20 @@
       --glass-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
     }
 
+    html {
+      overscroll-behavior: none;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
       color: #1c1c1e;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-x: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+      touch-action: manipulation;
+      overscroll-behavior: none;
       /* Soft ambient pearl / ice-blue / lavender mesh gradient */
       background-color: #eef3fb;
       background-image:
@@ -37,6 +57,23 @@
         radial-gradient(at 80% 88%, rgba(199, 210, 254, 0.55) 0px, transparent 55%),
         radial-gradient(at 15% 85%, rgba(204, 251, 241, 0.55) 0px, transparent 50%);
       background-attachment: fixed;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .app-header {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+
+    .app-main {
+      padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    }
+
+    .toast-safe-top {
+      top: max(20px, calc(env(safe-area-inset-top) + 10px));
     }
 
     /* Liquid Glass Card */
@@ -220,7 +257,7 @@
 <body class="min-h-screen flex flex-col selection:bg-blue-200 selection:text-blue-900">
 
   <!-- Frosted Glass Toast Container -->
-  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none space-y-2"></div>
+  <div id="toast-container" class="fixed toast-safe-top left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none space-y-2"></div>
 
   <!-- Swipe-Right Back Visual Indicator -->
   <div id="swipe-back-indicator" class="glass-nav w-11 h-11 rounded-full flex items-center justify-center text-[#007AFF] shadow-lg">
@@ -230,7 +267,7 @@
   </div>
 
   <!-- Compact iOS Navigation Bar (Top Header) -->
-  <header class="sticky top-0 z-40 px-3.5 pt-3 pb-1">
+  <header class="sticky top-0 z-40 px-3.5 app-header pb-1">
     <div class="max-w-2xl mx-auto glass-nav rounded-[22px] px-3.5 py-2.5 flex items-center justify-between gap-2 min-h-[54px]">
       <!-- Left: Back Button (Steps 2-4) or App Icon (Step 1) -->
       <div class="flex items-center min-w-[82px]">
@@ -265,7 +302,31 @@
   </header>
 
   <!-- Main Content (extra bottom padding for Floating Bottom Nav) -->
-  <main id="main-content" class="flex-1 max-w-2xl w-full mx-auto px-3.5 py-4 pb-32 space-y-4">
+  <main id="main-content" class="flex-1 max-w-2xl w-full mx-auto px-3.5 py-4 app-main space-y-4">
+
+    <!-- Banner Instalasi Aplikasi (Hanya tampil di browser mobile, hilang saat mode aplikasi) -->
+    <div id="pwa-install-banner" class="hidden glass-nav rounded-[22px] p-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="/icons/icon-192.png" alt="Ikon Siting WMO" class="w-10 h-10 rounded-xl shadow-sm shrink-0" />
+        <div class="min-w-0">
+          <p class="text-[13px] font-semibold text-slate-900 truncate">Pasang di Layar Utama</p>
+          <p id="pwa-install-desc" class="text-[11px] text-slate-600 leading-snug">Buka seperti aplikasi native &amp; akses offline.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-pwa-install" onclick="triggerPWAInstall()"
+          class="hidden ios-btn-primary ios-btn-compact px-3.5 py-1.5 rounded-full text-[12px] font-semibold">
+          Pasang
+        </button>
+        <button type="button" onclick="dismissPWABanner()" aria-label="Tutup banner instalasi"
+          class="w-8 h-8 rounded-full bg-slate-900/5 text-slate-500 flex items-center justify-center active:scale-90 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
 
     <!-- ==================== TAHAP 1: IDENTITAS & GARMIN 66s ==================== -->
     <section id="step-1" class="step-section space-y-4">
@@ -948,10 +1009,16 @@
 
     window.onload = function () {
       document.getElementById('input-tanggal').value = new Date().toISOString().split('T')[0];
+      // Parse initial step from URL hash (supports PWA home screen shortcuts)
+      let initialStep = 1;
+      const hashMatch = window.location.hash && window.location.hash.match(/^#step-([1-4])$/);
+      if (hashMatch) {
+        initialStep = parseInt(hashMatch[1], 10);
+      }
       // Initialize history state for native back gesture
       try {
         if (window.history && window.history.replaceState) {
-          window.history.replaceState({ step: 1 }, '', '#step-1');
+          window.history.replaceState({ step: initialStep }, '', `#step-${initialStep}`);
         }
       } catch (e) {}
       try {
@@ -972,8 +1039,81 @@
         }
       } catch (e) {}
       selectParameter('suhu');
+      if (initialStep > 1) {
+        goToStep(initialStep, true);
+      }
       initSwipeBackGesture();
+      initPWA();
     };
+
+    // PWA Service Worker & Install Prompt Handler
+    let deferredInstallPrompt = null;
+
+    function isRunningStandalone() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function initPWA() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      }
+
+      if (isRunningStandalone()) return;
+
+      let dismissed = false;
+      try {
+        dismissed = localStorage.getItem('wmo_pwa_banner_dismissed') === '1';
+      } catch (e) {}
+      if (dismissed) return;
+
+      const banner = document.getElementById('pwa-install-banner');
+      const desc = document.getElementById('pwa-install-desc');
+      const btn = document.getElementById('btn-pwa-install');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        desc.textContent = 'Pasang di layar utama untuk tampilan layar penuh & offline.';
+        btn.classList.remove('hidden');
+        banner.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        banner.classList.add('hidden');
+        showToast('Aplikasi berhasil dipasang di layar utama.', 'success');
+      });
+
+      // iOS Safari Add-to-Home-Screen guide
+      const ua = window.navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+      if (isIOS && isSafari) {
+        desc.innerHTML = 'Ketuk ikon <strong>Bagikan</strong> lalu pilih <strong>Tambah ke Layar Utama</strong>.';
+        btn.classList.add('hidden');
+        banner.classList.remove('hidden');
+      }
+    }
+
+    async function triggerPWAInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === 'accepted') {
+        document.getElementById('pwa-install-banner').classList.add('hidden');
+      }
+    }
+
+    function dismissPWABanner() {
+      document.getElementById('pwa-install-banner').classList.add('hidden');
+      try {
+        localStorage.setItem('wmo_pwa_banner_dismissed', '1');
+      } catch (e) {}
+    }
 
     // Browser / Android Native Back Button Support
     window.addEventListener('popstate', function (event) {

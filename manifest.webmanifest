@@ -1,0 +1,62 @@
+{
+  "id": "/",
+  "name": "Survei Siting WMO-No. 8",
+  "short_name": "Siting WMO",
+  "description": "Aplikasi Survei Klasifikasi Siting Stasiun Pengamatan Permukaan WMO-No. 8 (Annex 1.D)",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#eef3fb",
+  "theme_color": "#eef3fb",
+  "categories": ["utilities", "productivity", "weather"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Identitas & GPS",
+      "short_name": "Identitas",
+      "url": "/#step-1",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Sensor & Hitung",
+      "short_name": "Sensor",
+      "url": "/#step-3",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Hasil & Ekspor",
+      "short_name": "Hasil",
+      "url": "/#step-4",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

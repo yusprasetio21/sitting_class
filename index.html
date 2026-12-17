@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Survei Siting WMO-No. 8 (Annex 1.D)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF & AutoTable untuk Ekspor Laporan PDF Resmi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --ios-blue: #007AFF;
+      --ios-blue-hover: #0066D6;
+      --ios-green: #34C759;
+      --ios-orange: #FF9500;
+      --ios-red: #FF3B30;
+      --glass-bg: rgba(255, 255, 255, 0.58);
+      --glass-bg-strong: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      color: #1c1c1e;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-x: none;
+      /* Soft ambient pearl / ice-blue / lavender mesh gradient */
+      background-color: #eef3fb;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(186, 230, 253, 0.72) 0px, transparent 52%),
+        radial-gradient(at 92% 12%, rgba(221, 214, 254, 0.68) 0px, transparent 50%),
+        radial-gradient(at 80% 88%, rgba(199, 210, 254, 0.55) 0px, transparent 55%),
+        radial-gradient(at 15% 85%, rgba(204, 251, 241, 0.55) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Liquid Glass Card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(30px) saturate(200%);
+      -webkit-backdrop-filter: blur(30px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .ios-group {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* iOS 27 Input & Select (min 16px font & 46px height to prevent iOS auto-zoom) */
+    .ios-input {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      min-height: 46px;
+      font-size: 16px;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .ios-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--ios-blue);
+      box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.18);
+    }
+
+    /* Custom Select Arrow Removal */
+    select.ios-select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    /* iOS 27 Primary Pill/Squircle Button */
+    .ios-btn-primary {
+      background: linear-gradient(180deg, #1a88ff 0%, #007AFF 100%);
+      color: #ffffff;
+      min-height: 48px;
+      box-shadow: 0 6px 18px -4px rgba(0, 122, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-btn-primary:hover {
+      background: linear-gradient(180deg, #0f7ef7 0%, #0066D6 100%);
+    }
+    .ios-btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* iOS 27 Secondary Glass Button */
+    .ios-btn-glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: #1c1c1e;
+      min-height: 48px;
+      box-shadow: 0 4px 14px -3px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-btn-glass:hover {
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .ios-btn-glass:active {
+      transform: scale(0.97);
+    }
+
+    /* iOS 27 Green Action Button */
+    .ios-btn-green {
+      background: linear-gradient(180deg, #3fd164 0%, #34C759 100%);
+      color: #ffffff;
+      min-height: 48px;
+      box-shadow: 0 6px 18px -4px rgba(52, 199, 89, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-btn-green:active {
+      transform: scale(0.97);
+    }
+
+    /* Compact Inline Glass Button (override 48px for small inline actions) */
+    .ios-btn-compact {
+      min-height: 36px;
+    }
+
+    /* Floating Bottom Navigation Bar (iOS 27 Liquid Glass Tab Bar) */
+    .bottom-nav-capsule {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(12px, env(safe-area-inset-bottom));
+      width: calc(100% - 24px);
+      max-width: 440px;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(32px) saturate(210%);
+      -webkit-backdrop-filter: blur(32px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      border-radius: 32px;
+      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .bottom-tab-item {
+      border-radius: 24px;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bottom-tab-item.active {
+      background: rgba(0, 122, 255, 0.12);
+      color: #007AFF;
+    }
+    .bottom-tab-item:active {
+      transform: scale(0.94);
+    }
+
+    /* Smooth Step Slide Animation */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate-slide-next {
+      animation: slideInRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .animate-slide-prev {
+      animation: slideInLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Swipe-Back Glass Edge Indicator */
+    #swipe-back-indicator {
+      position: fixed;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%) translateX(-60px) scale(0.8);
+      opacity: 0;
+      z-index: 50;
+      pointer-events: none;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    /* iOS Range Slider */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.12);
+      outline: none;
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Frosted Glass Toast Container -->
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none space-y-2"></div>
+
+  <!-- Swipe-Right Back Visual Indicator -->
+  <div id="swipe-back-indicator" class="glass-nav w-11 h-11 rounded-full flex items-center justify-center text-[#007AFF] shadow-lg">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  </div>
+
+  <!-- Compact iOS Navigation Bar (Top Header) -->
+  <header class="sticky top-0 z-40 px-3.5 pt-3 pb-1">
+    <div class="max-w-2xl mx-auto glass-nav rounded-[22px] px-3.5 py-2.5 flex items-center justify-between gap-2 min-h-[54px]">
+      <!-- Left: Back Button (Steps 2-4) or App Icon (Step 1) -->
+      <div class="flex items-center min-w-[82px]">
+        <button id="btn-nav-back" type="button" onclick="navigateBack()" class="hidden inline-flex items-center gap-0.5 text-[15px] font-semibold text-[#007AFF] active:opacity-60 transition">
+          <svg class="w-5 h-5 -ml-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>Kembali</span>
+        </button>
+        <div id="nav-app-icon" class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#007AFF] to-[#5856D6] text-white flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M12 3v1.5M18.36 5.64l-1.06 1.06M21 12h-1.5M6.7 6.7 5.64 5.64" />
+            <path d="M15.5 11.5a3.5 3.5 0 0 0-5.8-2.6" />
+            <path d="M6.5 19h10a4 4 0 0 0 .6-7.95 5 5 0 0 0-9.6-1.05A3.5 3.5 0 0 0 6.5 19Z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Center: Active Page Title (20px semibold) -->
+      <h1 id="nav-page-title" class="text-[20px] font-semibold tracking-tight text-slate-900 truncate text-center">
+        Identitas
+      </h1>
+
+      <!-- Right: Compact Global WMO Class Badge -->
+      <div class="flex items-center justify-end min-w-[82px]">
+        <button type="button" onclick="goToStep(4)" id="header-global-badge"
+          class="text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-slate-900/90 text-white shadow-sm active:scale-95 transition whitespace-nowrap">
+          WMO: -
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content (extra bottom padding for Floating Bottom Nav) -->
+  <main id="main-content" class="flex-1 max-w-2xl w-full mx-auto px-3.5 py-4 pb-32 space-y-4">
+
+    <!-- ==================== TAHAP 1: IDENTITAS & GARMIN 66s ==================== -->
+    <section id="step-1" class="step-section space-y-4">
+      <div class="glass-card p-5 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-500/10 text-[#007AFF] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 21s-6.5-5.3-6.5-11a6.5 6.5 0 1 1 13 0c0 5.7-6.5 11-6.5 11Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-[16px] font-semibold tracking-tight text-slate-900">Identitas &amp; Koordinat</h2>
+            <p class="text-[13px] text-slate-500">Data lokasi stasiun dan titik GNSS Garmin 66s.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3.5">
+          <!-- Nama Lokasi -->
+          <div>
+            <label for="input-lokasi" class="block text-[13px] font-medium text-slate-600 mb-1.5 ml-1">Nama Stasiun / Lokasi</label>
+            <input type="text" id="input-lokasi" placeholder="Stasiun Meteorologi Raden Inten II Lampung" oninput="saveIdentityDraft()"
+              class="ios-input w-full px-4 py-2.5 text-[16px] font-medium text-slate-900 placeholder:text-slate-400" />
+          </div>
+
+          <!-- Nama Petugas & Tanggal Survei -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="input-petugas" class="block text-[13px] font-medium text-slate-600 mb-1.5 ml-1">Nama Petugas</label>
+              <input type="text" id="input-petugas" placeholder="Nama lengkap petugas" oninput="saveIdentityDraft()"
+                class="ios-input w-full px-4 py-2.5 text-[16px] font-medium text-slate-900 placeholder:text-slate-400" />
+            </div>
+            <div>
+              <label for="input-tanggal" class="block text-[13px] font-medium text-slate-600 mb-1.5 ml-1">Tanggal Survei</label>
+              <input type="date" id="input-tanggal" onchange="saveIdentityDraft()"
+                class="ios-input w-full px-4 py-2.5 text-[16px] font-medium text-slate-900" />
+            </div>
+          </div>
+
+          <!-- Koordinat Garmin 66s -->
+          <div class="ios-group p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#007AFF]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                </svg>
+                <span class="text-[14px] font-semibold text-slate-800">Koordinat Garmin 66s</span>
+              </div>
+              <button type="button" onclick="getPhoneGPS()" id="btn-gps-hp"
+                class="ios-btn-glass ios-btn-compact inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#007AFF] px-3.5 py-1.5 rounded-full">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                Ambil GPS HP
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-1 ml-1">
+                  <label for="input-lat" class="text-[13px] font-medium text-slate-500">Lintang (LS = negatif)</label>
+                  <span id="lat-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-500">Min. 5 des</span>
+                </div>
+                <input type="text" inputmode="decimal" id="input-lat" placeholder="-5.24234" oninput="validateCoordinates()"
+                  class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono font-medium text-slate-900" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1 ml-1">
+                  <label for="input-lon" class="text-[13px] font-medium text-slate-500">Bujur (BT = positif)</label>
+                  <span id="lon-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-500">Min. 5 des</span>
+                </div>
+                <input type="text" inputmode="decimal" id="input-lon" placeholder="105.17890" oninput="validateCoordinates()"
+                  class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono font-medium text-slate-900" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="goToStep(2)" class="ios-btn-primary w-full py-3 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2">
+        <span>Lanjut ke Parameter</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== TAHAP 2: PARAMETER & ALAT (SIMPLE DROPDOWN) ==================== -->
+    <section id="step-2" class="step-section hidden space-y-4">
+      <div class="glass-card p-5 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 6V4m0 2a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m-6 8a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-[16px] font-semibold tracking-tight text-slate-900">Parameter &amp; Alat</h2>
+            <p class="text-[13px] text-slate-500">Pilih parameter dari daftar, formulir otomatis menyesuaikan.</p>
+          </div>
+        </div>
+
+        <!-- Single Sleek iOS 27 Dropdown -->
+        <div class="space-y-3">
+          <label for="select-param" class="block text-[13px] font-medium text-slate-600 ml-1">Pilih Parameter Pengamatan</label>
+          <div class="relative flex items-center">
+            <!-- Dynamic Leading SF Symbol Icon -->
+            <div id="param-leading-icon" class="absolute left-3.5 text-[#007AFF] pointer-events-none">
+              <!-- Populated by JS -->
+            </div>
+            <select id="select-param" onchange="selectParameter(this.value)"
+              class="ios-input ios-select w-full pl-11 pr-10 py-2.5 text-[16px] font-semibold text-slate-900 cursor-pointer">
+              <option value="suhu">Suhu &amp; Kelembapan Udara</option>
+              <option value="hujan">Presipitasi / Hujan</option>
+              <option value="angin">Angin Permukaan</option>
+              <option value="radiasi">Radiasi Matahari</option>
+            </select>
+            <!-- Custom Sleek Chevron -->
+            <div class="absolute right-3.5 text-slate-400 pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Inline Glass Pill showing active instrument -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 border border-white/90 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+            <span class="text-[13px] font-medium text-slate-500">Alat:</span>
+            <span id="display-alat" class="text-[13px] font-semibold text-slate-900">Sangkar Meteorologi</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Fields Container -->
+        <div class="ios-group p-4 space-y-4">
+          <!-- Tinggi Sensor s (Berlaku untuk semua) -->
+          <div>
+            <label for="input-tinggi-sensor" id="label-tinggi-sensor" class="block text-[13px] font-medium text-slate-600 mb-1.5 ml-1">
+              Tinggi Sensor dari Tanah, s (m)
+            </label>
+            <input type="number" step="0.05" id="input-tinggi-sensor" value="1.5" oninput="onSensorHeightChange()"
+              class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono font-semibold text-slate-900" />
+            <div id="sensor-height-warning" class="mt-2 text-[13px] font-medium text-slate-500">
+              Baku WMO: 1,25 – 2,0 m.
+            </div>
+          </div>
+
+          <!-- Fields Khusus SUHU -->
+          <div id="fields-suhu" class="space-y-3.5 pt-3 border-t border-slate-200/70">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="suhu-slope" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Kemiringan (°)</label>
+                <input type="number" step="0.5" id="suhu-slope" value="2" oninput="recalculateAll()"
+                  class="ios-input w-full px-3.5 py-2 text-[16px] font-mono font-medium" />
+              </div>
+              <div>
+                <label for="suhu-veg" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Vegetasi (cm)</label>
+                <input type="number" step="1" id="suhu-veg" value="8" oninput="recalculateAll()"
+                  class="ios-input w-full px-3.5 py-2 text-[16px] font-mono font-medium" />
+              </div>
+            </div>
+
+            <div class="bg-blue-500/[0.05] border border-blue-500/15 rounded-2xl p-3.5 space-y-2.5">
+              <span class="block text-[13px] font-semibold text-slate-800">Fraksi S — Luas Sumber Panas / Air (%)</span>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div>
+                  <label class="block text-[12px] font-medium text-slate-500 mb-1">R 100m</label>
+                  <input type="number" step="0.5" id="s-100" value="0" oninput="recalculateAll()" class="ios-input w-full px-2.5 py-2 text-[16px] font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-medium text-slate-500 mb-1">R 30m</label>
+                  <input type="number" step="0.5" id="s-30" value="0" oninput="recalculateAll()" class="ios-input w-full px-2.5 py-2 text-[16px] font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-medium text-slate-500 mb-1">R 10m</label>
+                  <input type="number" step="0.5" id="s-10" value="0" oninput="recalculateAll()" class="ios-input w-full px-2.5 py-2 text-[16px] font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-medium text-slate-500 mb-1">R 5m</label>
+                  <input type="number" step="0.5" id="s-5" value="0" oninput="recalculateAll()" class="ios-input w-full px-2.5 py-2 text-[16px] font-mono" />
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label class="block text-[12px] font-medium text-slate-500 mb-1">R 3m</label>
+                  <input type="number" step="0.5" id="s-3" value="0" oninput="recalculateAll()" class="ios-input w-full px-2.5 py-2 text-[16px] font-mono" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fields Khusus HUJAN -->
+          <div id="fields-hujan" class="hidden space-y-3.5 pt-3 border-t border-slate-200/70">
+            <div>
+              <label for="hujan-slope" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Kemiringan Lahan (°)</label>
+              <input type="number" step="0.5" id="hujan-slope" value="2" oninput="recalculateAll()"
+                class="ios-input w-full px-3.5 py-2 text-[16px] font-mono font-medium" />
+            </div>
+
+            <!-- iOS Toggle: Wind Shield -->
+            <div class="flex items-center justify-between gap-3 py-1">
+              <span class="text-[15px] font-medium text-slate-800">Menggunakan Wind Shield</span>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="input-wind-shield" onchange="recalculateAll()" class="sr-only peer" />
+                <div class="w-12 h-7 bg-slate-300/80 rounded-full peer peer-checked:bg-[#34C759] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-6 after:w-6 after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+
+            <!-- iOS Toggle: Penghalang Seragam -->
+            <div class="flex items-center justify-between gap-3 py-1 border-t border-slate-200/60 pt-3">
+              <span class="text-[15px] font-medium text-slate-800">Penghalang rendah seragam (2–4h)</span>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="hujan-seragam" onchange="recalculateAll()" class="sr-only peer" />
+                <div class="w-12 h-7 bg-slate-300/80 rounded-full peer peer-checked:bg-[#34C759] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-6 after:w-6 after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Fields Khusus ANGIN -->
+          <div id="fields-angin" class="hidden space-y-3 pt-3 border-t border-slate-200/70">
+            <label for="input-z0" class="block text-[13px] font-medium text-slate-600 ml-1">Kelas Kekasaran Medan z0 (Davenport-Wieringa)</label>
+            <div class="relative flex items-center">
+              <select id="input-z0" onchange="recalculateAll()"
+                class="ios-input ios-select w-full pl-3.5 pr-10 py-2.5 text-[16px] font-medium text-slate-800 cursor-pointer">
+                <option value="1">1 — Laut terbuka (z0 = 0,0002 m)</option>
+                <option value="2">2 — Dataran lumpur/salju tanpa vegetasi (z0 = 0,005 m)</option>
+                <option value="3" selected>3 — Medan datar terbuka berumput (z0 = 0,03 m)</option>
+                <option value="4">4 — Tanaman rendah, penghalang sesekali (z0 = 0,10 m)</option>
+                <option value="5">5 — Tanaman tinggi, penghalang tersebar (z0 = 0,25 m)</option>
+                <option value="6">6 — Taman, semak, banyak penghalang (z0 = 0,50 m)</option>
+                <option value="7">7 — Permukiman / hutan merata (z0 = 1,0 m)</option>
+                <option value="8">8 — Pusat kota padat gedung (z0 ≥ 2,0 m)</option>
+              </select>
+              <div class="absolute right-3.5 text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fields Khusus RADIASI -->
+          <div id="fields-radiasi" class="hidden space-y-3.5 pt-3 border-t border-slate-200/70">
+            <div>
+              <label for="rad-subparam" class="block text-[13px] font-medium text-slate-600 mb-1.5 ml-1">Sub-parameter Radiasi</label>
+              <div class="relative flex items-center">
+                <select id="rad-subparam" onchange="recalculateAll()"
+                  class="ios-input ios-select w-full pl-3.5 pr-10 py-2.5 text-[16px] font-medium text-slate-800 cursor-pointer">
+                  <option value="global">Radiasi Global &amp; Difus</option>
+                  <option value="direct">Radiasi Langsung &amp; Lama Penyinaran</option>
+                </select>
+                <div class="absolute right-3.5 text-slate-400 pointer-events-none">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- iOS Toggle: Penghalang Reflektif -->
+            <div class="flex items-center justify-between gap-3 py-1">
+              <span class="text-[15px] font-medium text-slate-800">Penghalang reflektif (albedo &gt; 0,5)</span>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="rad-reflektif" onchange="recalculateAll()" class="sr-only peer" />
+                <div class="w-12 h-7 bg-slate-300/80 rounded-full peer peer-checked:bg-[#34C759] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-6 after:w-6 after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+
+            <div>
+              <label for="rad-shade-pct" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Waktu Siang Terbayang (%, jika elevasi &gt; K3)</label>
+              <input type="number" step="1" min="0" max="100" id="rad-shade-pct" value="0" oninput="recalculateAll()"
+                class="ios-input w-full px-3.5 py-2 text-[16px] font-mono font-medium" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="goToStep(3)" class="ios-btn-primary w-full py-3 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2">
+        <span>Lanjut ke Sensor &amp; Hitung</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== TAHAP 3: SENSOR HP & KALKULATOR OTOMATIS ==================== -->
+    <section id="step-3" class="step-section hidden space-y-4">
+
+      <!-- Live Phone Sensor Card -->
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-sky-500/10 text-[#007AFF] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-[16px] font-semibold tracking-tight text-slate-900">Sensor HP Live</h2>
+              <p class="text-[13px] text-slate-500">Inklinometer &amp; Kompas dari ketinggian sensor.</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="activatePhoneSensors()" id="btn-sensor-hp"
+            class="ios-btn-primary ios-btn-compact text-[13px] font-semibold px-4 py-2 rounded-full">
+            Aktifkan Sensor
+          </button>
+        </div>
+
+        <!-- Live Glass Readout -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="ios-group p-3.5 text-center">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Elevasi (α)</span>
+            <div class="text-3xl font-bold font-mono tracking-tight text-[#007AFF] mt-0.5">
+              <span id="live-elev">0.0</span>°
+            </div>
+          </div>
+          <div class="ios-group p-3.5 text-center">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Azimut</span>
+            <div class="text-3xl font-bold font-mono tracking-tight text-indigo-600 mt-0.5">
+              <span id="live-azim">0</span>°
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Simulasi iOS Toggle -->
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[13px] font-medium text-slate-600">Mode Simulasi (Uji Coba Desktop)</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-sim" onchange="toggleSimMode(this.checked)" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-300/80 rounded-full peer peer-checked:bg-[#007AFF] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <!-- Simulasi Sliders -->
+        <div id="sim-panel" class="hidden ios-group p-3.5 space-y-3">
+          <div>
+            <div class="flex justify-between text-[13px] font-semibold text-slate-600 mb-1.5">
+              <span>Simulasi Elevasi</span>
+              <span id="sim-elev-val" class="font-mono text-[#007AFF]">10.0°</span>
+            </div>
+            <input type="range" id="sim-elev" min="0" max="80" step="0.5" value="10" oninput="updateSimSensor()" class="ios-slider w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[13px] font-semibold text-slate-600 mb-1.5">
+              <span>Simulasi Azimut</span>
+              <span id="sim-azim-val" class="font-mono text-indigo-600">90°</span>
+            </div>
+            <input type="range" id="sim-azim" min="0" max="359" step="1" value="90" oninput="updateSimSensor()" class="ios-slider w-full" />
+          </div>
+        </div>
+
+        <button type="button" onclick="lockAndUseSensor()"
+          class="ios-btn-glass w-full py-2.5 rounded-full font-semibold text-[15px] text-[#007AFF] flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          Kunci Sudut ke Kalkulator
+        </button>
+      </div>
+
+      <!-- Automatic Obstacle Calculator -->
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-teal-500/10 text-teal-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect x="4" y="2" width="16" height="20" rx="3" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="11" x2="8.01" y2="11" />
+              <line x1="12" y1="11" x2="12.01" y2="11" />
+              <line x1="16" y1="11" x2="16.01" y2="11" />
+              <line x1="8" y1="15" x2="8.01" y2="15" />
+              <line x1="12" y1="15" x2="12.01" y2="15" />
+              <line x1="16" y1="15" x2="16.01" y2="15" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-[16px] font-semibold tracking-tight text-slate-900">Kalkulator Penghalang</h2>
+            <p class="text-[13px] text-slate-500">Hitung α = arctan((h−s)/d) &amp; θ = 2·arctan(w/2d).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label for="obs-nama" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Nama Objek / Penghalang</label>
+            <input type="text" id="obs-nama" placeholder="Contoh: Gedung Operasional / Pohon"
+              class="ios-input w-full px-3.5 py-2.5 text-[16px] font-medium" />
+          </div>
+
+          <div>
+            <label for="obs-h" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Tinggi, h (m)</label>
+            <input type="number" step="0.1" id="obs-h" placeholder="6.0" oninput="calcObstaclePreview()"
+              class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono font-medium" />
+          </div>
+
+          <div>
+            <label for="obs-d" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Jarak, d (m)</label>
+            <input type="number" step="0.1" id="obs-d" placeholder="25.0" oninput="calcObstaclePreview()"
+              class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono font-medium" />
+          </div>
+
+          <div>
+            <label for="obs-w" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Lebar Tampak, w (m)</label>
+            <input type="number" step="0.1" id="obs-w" placeholder="8.0" oninput="calcObstaclePreview()"
+              class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono font-medium" />
+          </div>
+
+          <div>
+            <label for="obs-azim" class="block text-[13px] font-medium text-slate-600 mb-1 ml-1">Azimut (°)</label>
+            <input type="number" id="obs-azim" min="0" max="359" placeholder="90"
+              class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono font-medium" />
+          </div>
+
+          <div class="col-span-2">
+            <label for="obs-elev-override" class="block text-[13px] font-medium text-slate-500 mb-1 ml-1">
+              Elevasi Langsung Sensor HP (opsional)
+            </label>
+            <input type="number" step="0.1" id="obs-elev-override" placeholder="Terisi otomatis dari Kunci Sudut" oninput="calcObstaclePreview()"
+              class="ios-input w-full px-3.5 py-2.5 text-[16px] font-mono" />
+          </div>
+        </div>
+
+        <!-- Real-time Preview Pill -->
+        <div class="ios-group p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-4">
+            <div>
+              <span class="block text-[11px] font-semibold uppercase text-slate-400">Elevasi α</span>
+              <span id="prev-alpha" class="text-[16px] font-bold font-mono text-slate-900">0.0°</span>
+            </div>
+            <div class="w-px h-7 bg-slate-200"></div>
+            <div>
+              <span class="block text-[11px] font-semibold uppercase text-slate-400">Lebar θ</span>
+              <span id="prev-theta" class="text-[16px] font-bold font-mono text-slate-900">0.0°</span>
+            </div>
+          </div>
+          <span id="prev-badge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-slate-200/80 text-slate-600">
+            Menunggu Data
+          </span>
+        </div>
+
+        <button type="button" onclick="addObstacle()"
+          class="ios-btn-primary w-full py-3 rounded-full font-semibold text-[15px] flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Tambah ke Daftar Penghalang
+        </button>
+
+        <!-- Added Obstacles List -->
+        <div class="pt-1 space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[13px] font-semibold text-slate-500">Daftar Penghalang (<span id="obs-count">0</span>)</span>
+            <button type="button" onclick="clearObstacles()" class="text-[13px] font-semibold text-[#FF3B30] hover:underline">Hapus Semua</button>
+          </div>
+          <div id="obs-list" class="space-y-2">
+            <p class="text-[13px] text-slate-400 text-center py-4 ios-group">Belum ada penghalang dicatat (horizon terbuka 0°).</p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="goToStep(4)" class="ios-btn-primary w-full py-3 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2">
+        <span>Lihat Hasil Klasifikasi</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== TAHAP 4: HASIL & REKAP KELAS WMO ==================== -->
+    <section id="step-4" class="step-section hidden space-y-4">
+
+      <!-- Current Parameter Result Card -->
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Hasil Klasifikasi</span>
+            <h2 id="res-param-name" class="text-[16px] font-semibold tracking-tight text-slate-900">Suhu &amp; Kelembapan Udara</h2>
+            <p id="res-alat-name" class="text-[13px] text-slate-500 mt-0.5">Alat: Sangkar Meteorologi (s = 1.5 m)</p>
+          </div>
+          <div id="res-class-badge" class="px-5 py-2.5 rounded-[20px] text-center bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 shrink-0">
+            <span class="block text-[11px] font-bold uppercase tracking-wider opacity-80">Kelas</span>
+            <span id="res-class-val" class="text-3xl font-extrabold leading-none">1</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="ios-group p-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ketidakpastian WMO</span>
+            <p id="res-uncertainty" class="text-[13px] font-semibold text-slate-800 mt-1">Lokasi acuan (reference site)</p>
+          </div>
+          <div class="ios-group p-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Elevasi Maksimum</span>
+            <p id="res-max-elev" class="text-[15px] font-bold font-mono text-slate-800 mt-1">0.0°</p>
+          </div>
+        </div>
+
+        <div class="bg-amber-500/[0.08] border border-amber-500/20 rounded-2xl p-3.5">
+          <span class="text-[13px] font-semibold text-amber-900 block mb-1">Faktor Penyebab / Catatan:</span>
+          <ul id="res-reasons" class="list-disc list-inside text-[13px] text-amber-950/90 space-y-1">
+            <li>Semua kriteria Kelas 1 terpenuhi.</li>
+          </ul>
+        </div>
+
+        <button type="button" onclick="saveToRekap()"
+          class="ios-btn-green w-full py-3 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          Simpan ke Rekap Stasiun
+        </button>
+      </div>
+
+      <!-- Station Summary & Global WMO Class -->
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-[16px] font-semibold tracking-tight text-slate-900">Rekap Stasiun</h2>
+            <p id="rekap-station-info" class="text-[13px] text-slate-500 truncate mt-0.5">Belum ada data tersimpan.</p>
+          </div>
+          <div id="global-class-badge" class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-center shrink-0 shadow-sm transition-colors">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider opacity-80">Kelas Global</span>
+            <span id="global-class-val" class="text-[16px] font-extrabold">-</span>
+          </div>
+        </div>
+
+        <div id="rekap-list" class="space-y-2">
+          <p class="text-[13px] text-slate-400 text-center py-4 ios-group">
+            Simpan hasil tiap parameter untuk menghitung Kelas Global WMO resmi.
+          </p>
+        </div>
+
+        <!-- 3 Main Export Buttons (PDF, TXT, WhatsApp) -->
+        <div class="space-y-2.5 pt-2">
+          <button type="button" onclick="exportPDF()"
+            class="ios-btn-primary w-full py-3 px-4 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="18" x2="12" y2="12" />
+              <polyline points="9 15 12 18 15 15" />
+            </svg>
+            Unduh Laporan PDF
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="exportTXT()"
+              class="ios-btn-glass py-3 px-4 rounded-full font-semibold text-[14px] text-slate-800 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-[#007AFF]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              Unduh TXT
+            </button>
+            <button type="button" onclick="copySummary()"
+              class="ios-btn-green py-3 px-4 rounded-full font-semibold text-[14px] flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              Salin WhatsApp
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-reset-survei" onclick="resetSurvey()"
+        class="ios-btn-glass w-full py-3 rounded-full font-semibold text-[14px] text-[#FF3B30] flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <polyline points="1 4 1 10 7 10" />
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+        </svg>
+        <span id="reset-label">Reset Survei Baru</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Navigation Bar (iOS 27 Liquid Glass Tab Bar) -->
+  <nav id="bottom-nav" class="bottom-nav-capsule p-1.5 grid grid-cols-4 gap-1" aria-label="Navigasi Utama">
+    <button type="button" onclick="goToStep(1)" id="tab-1" class="bottom-tab-item active flex flex-col items-center justify-center py-2 px-1 text-slate-500">
+      <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M12 21s-6.5-5.3-6.5-11a6.5 6.5 0 1 1 13 0c0 5.7-6.5 11-6.5 11Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+      <span class="text-[11px] font-semibold leading-none">Identitas</span>
+    </button>
+
+    <button type="button" onclick="goToStep(2)" id="tab-2" class="bottom-tab-item flex flex-col items-center justify-center py-2 px-1 text-slate-500">
+      <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M12 6V4m0 2a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m-6 8a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4" />
+      </svg>
+      <span class="text-[11px] font-semibold leading-none">Parameter</span>
+    </button>
+
+    <button type="button" onclick="goToStep(3)" id="tab-3" class="bottom-tab-item flex flex-col items-center justify-center py-2 px-1 text-slate-500">
+      <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+      </svg>
+      <span class="text-[11px] font-semibold leading-none">Sensor</span>
+    </button>
+
+    <button type="button" onclick="goToStep(4)" id="tab-4" class="bottom-tab-item relative flex flex-col items-center justify-center py-2 px-1 text-slate-500">
+      <div class="relative">
+        <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+        <span id="badge-rekap-dot" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#007AFF] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </div>
+      <span class="text-[11px] font-semibold leading-none">Hasil</span>
+    </button>
+  </nav>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // SF Symbols-inspired SVG Icons per Parameter
+    const PARAM_ICONS = {
+      suhu: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
+      hujan: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>`,
+      angin: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`,
+      radiasi: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+    };
+
+    const PARAM_CONFIG = {
+      suhu: {
+        name: 'Suhu & Kelembapan Udara',
+        alat: 'Sangkar Meteorologi',
+        defaultS: 1.5,
+        labelS: 'Tinggi Sensor Suhu dari Tanah, s (m)',
+        hintS: 'Baku WMO: 1,25 – 2,0 m.'
+      },
+      hujan: {
+        name: 'Presipitasi / Hujan',
+        alat: 'Penakar Hujan',
+        defaultS: 1.2,
+        labelS: 'Tinggi Mulut Corong dari Tanah, s (m)',
+        hintS: 'Acuan elevasi penghalang diukur dari mulut corong.'
+      },
+      angin: {
+        name: 'Angin Permukaan',
+        alat: 'Anemometer',
+        defaultS: 10.0,
+        labelS: 'Tinggi Anemometer dari Tanah, s (m)',
+        hintS: 'Baku WMO: 10 m.'
+      },
+      radiasi: {
+        name: 'Radiasi Matahari',
+        alat: 'Pyranometer / Campbell-Stokes',
+        defaultS: 1.5,
+        labelS: 'Tinggi Elemen Peka Sensor, s (m)',
+        hintS: 'Diukur dari permukaan tanah ke elemen peka sensor.'
+      }
+    };
+
+    let currentParam = 'suhu';
+    let currentStep = 1;
+    let obstacles = [];
+    let rekapList = [];
+    let simMode = false;
+    let liveElev = 0;
+    let liveAzim = 0;
+    let lastResult = null;
+    let resetConfirmPending = false;
+
+    const STEP_TITLES = {
+      1: 'Identitas',
+      2: 'Parameter',
+      3: 'Sensor & Hitung',
+      4: 'Hasil & Ekspor'
+    };
+
+    window.onload = function () {
+      document.getElementById('input-tanggal').value = new Date().toISOString().split('T')[0];
+      // Initialize history state for native back gesture
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({ step: 1 }, '', '#step-1');
+        }
+      } catch (e) {}
+      try {
+        const draft = localStorage.getItem('wmo_siting_identity_v1');
+        if (draft) {
+          const d = JSON.parse(draft);
+          if (d.lokasi) document.getElementById('input-lokasi').value = d.lokasi;
+          if (d.petugas) document.getElementById('input-petugas').value = d.petugas;
+          if (d.tanggal) document.getElementById('input-tanggal').value = d.tanggal;
+          if (d.lat) document.getElementById('input-lat').value = d.lat;
+          if (d.lon) document.getElementById('input-lon').value = d.lon;
+          validateCoordinates();
+        }
+        const saved = localStorage.getItem('wmo_siting_rekap_ios27');
+        if (saved) {
+          rekapList = JSON.parse(saved);
+          renderRekap();
+        }
+      } catch (e) {}
+      selectParameter('suhu');
+      initSwipeBackGesture();
+    };
+
+    // Browser / Android Native Back Button Support
+    window.addEventListener('popstate', function (event) {
+      const targetStep = (event.state && event.state.step) ? event.state.step : 1;
+      goToStep(targetStep, true);
+    });
+
+    function navigateBack() {
+      if (currentStep > 1) {
+        if (window.history && window.history.length > 1) {
+          window.history.back();
+        } else {
+          goToStep(currentStep - 1, true);
+        }
+      }
+    }
+
+    // Touch Swipe-Right Gesture to Go Back (Non-conflicting with vertical scroll)
+    function initSwipeBackGesture() {
+      let startX = 0;
+      let startY = 0;
+      let isTracking = false;
+      let isHorizontalSwipe = false;
+      const indicator = document.getElementById('swipe-back-indicator');
+
+      document.addEventListener('touchstart', (e) => {
+        if (currentStep <= 1 || e.touches.length !== 1) return;
+        const tag = e.target.tagName;
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isTracking = true;
+        isHorizontalSwipe = false;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!isTracking) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = Math.abs(e.touches[0].clientY - startY);
+
+        if (!isHorizontalSwipe) {
+          if (dy > 18 && dy > Math.abs(dx)) {
+            isTracking = false;
+            return;
+          }
+          if (dx > 16 && dx > dy * 1.4) {
+            isHorizontalSwipe = true;
+          }
+        }
+
+        if (isHorizontalSwipe && dx > 0) {
+          const progress = Math.min(dx / 95, 1);
+          indicator.style.opacity = String(progress);
+          indicator.style.transform = `translateY(-50%) translateX(${Math.round(-40 + progress * 44)}px) scale(${0.85 + progress * 0.15})`;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!isTracking) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        indicator.style.opacity = '0';
+        indicator.style.transform = 'translateY(-50%) translateX(-60px) scale(0.8)';
+
+        if (isHorizontalSwipe && dx >= 85 && currentStep > 1) {
+          navigateBack();
+        }
+        isTracking = false;
+        isHorizontalSwipe = false;
+      }, { passive: true });
+    }
+
+    // Frosted Glass Toast Notification (No alert())
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const accentMap = {
+        success: 'text-emerald-700 border-emerald-500/30',
+        warning: 'text-amber-800 border-amber-500/30',
+        error: 'text-[#FF3B30] border-red-500/30',
+        info: 'text-slate-800 border-white/90'
+      };
+      toast.className = `pointer-events-auto glass-nav px-4 py-3 rounded-2xl text-[13px] font-semibold text-center border shadow-lg transition-all duration-300 ${accentMap[type] || accentMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Auto-save Identitas & Koordinat ke localStorage
+    function saveIdentityDraft() {
+      try {
+        const draft = {
+          lokasi: document.getElementById('input-lokasi').value,
+          petugas: document.getElementById('input-petugas').value,
+          tanggal: document.getElementById('input-tanggal').value,
+          lat: document.getElementById('input-lat').value,
+          lon: document.getElementById('input-lon').value
+        };
+        localStorage.setItem('wmo_siting_identity_v1', JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    // Stepper Navigation with History & Smooth Slide Animation
+    function goToStep(step, fromPopState = false) {
+      if (step < 1 || step > 4) return;
+      const isForward = step >= currentStep;
+      const prevStep = currentStep;
+      currentStep = step;
+
+      // 1. Update DOM terlebih dahulu agar navigasi selalu berjalan lancar
+      document.querySelectorAll('.step-section').forEach((sec, idx) => {
+        const active = idx + 1 === step;
+        sec.classList.toggle('hidden', !active);
+        sec.classList.remove('animate-slide-next', 'animate-slide-prev');
+        if (active && step !== prevStep) {
+          void sec.offsetWidth;
+          sec.classList.add(isForward ? 'animate-slide-next' : 'animate-slide-prev');
+        }
+      });
+
+      // Update Bottom Nav Active State
+      document.querySelectorAll('.bottom-tab-item').forEach((tab, idx) => {
+        tab.classList.toggle('active', idx + 1 === step);
+      });
+
+      // Update Top iOS Nav Bar Title & Back Button
+      document.getElementById('nav-page-title').textContent = STEP_TITLES[step];
+      document.getElementById('btn-nav-back').classList.toggle('hidden', step === 1);
+      document.getElementById('nav-app-icon').classList.toggle('hidden', step > 1);
+
+      if (step === 4) recalculateAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // 2. Baru catat ke history secara aman di dalam try/catch
+      if (!fromPopState && step !== prevStep) {
+        try {
+          if (window.history && window.history.pushState) {
+            window.history.pushState({ step }, '', `#step-${step}`);
+          }
+        } catch (e) {}
+      }
+    }
+
+    function getPhoneGPS() {
+      if (!navigator.geolocation) {
+        showToast('Browser tidak mendukung GPS.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-gps-hp');
+      btn.textContent = 'Mencari...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('input-lat').value = pos.coords.latitude.toFixed(6);
+          document.getElementById('input-lon').value = pos.coords.longitude.toFixed(6);
+          validateCoordinates();
+          btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Ambil GPS HP`;
+          showToast(`GPS HP didapat (±${Math.round(pos.coords.accuracy)} m)`, 'success');
+        },
+        () => {
+          btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Ambil GPS HP`;
+          showToast('Gagal mengambil GPS. Pastikan izin lokasi aktif.', 'error');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // Tahap 2: Simple Dropdown Handler
+    function selectParameter(param) {
+      currentParam = param;
+      const cfg = PARAM_CONFIG[param];
+
+      document.getElementById('select-param').value = param;
+      document.getElementById('param-leading-icon').innerHTML = PARAM_ICONS[param];
+      document.getElementById('display-alat').textContent = cfg.alat;
+      document.getElementById('label-tinggi-sensor').textContent = cfg.labelS;
+      document.getElementById('input-tinggi-sensor').value = cfg.defaultS;
+
+      ['suhu', 'hujan', 'angin', 'radiasi'].forEach((p) => {
+        document.getElementById(`fields-${p}`).classList.toggle('hidden', p !== param);
+      });
+
+      onSensorHeightChange();
+      calcObstaclePreview();
+      recalculateAll();
+    }
+
+    function onSensorHeightChange() {
+      const s = parseFloat(document.getElementById('input-tinggi-sensor').value) || 0;
+      const warn = document.getElementById('sensor-height-warning');
+      const cfg = PARAM_CONFIG[currentParam];
+
+      if (currentParam === 'suhu' && (s < 1.25 || s > 2.0)) {
+        warn.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-800 font-semibold">Tinggi di luar baku WMO (1,25 – 2,0 m)</span>`;
+      } else if (currentParam === 'angin' && s < 10) {
+        warn.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-900 font-bold">Flag 4S/5S: Tinggi &lt; 10 m</span>`;
+      } else {
+        warn.innerHTML = `<span class="text-slate-500">${cfg.hintS}</span>`;
+      }
+
+      calcObstaclePreview();
+      recalculateAll();
+    }
+
+    // Tahap 3: Phone Sensors (DeviceOrientationEvent)
+    function handleOrientation(event) {
+      if (simMode) return;
+      let heading = 0;
+      if (typeof event.webkitCompassHeading === 'number') {
+        heading = event.webkitCompassHeading;
+      } else if (event.alpha !== null) {
+        heading = (360 - event.alpha) % 360;
+      }
+      let elev = 0;
+      if (event.beta !== null) {
+        elev = Math.max(0, Math.min(90, Math.abs(event.beta - 90)));
+      }
+      liveAzim = Math.round(heading);
+      liveElev = parseFloat(elev.toFixed(1));
+      updateLiveSensorUI();
+    }
+
+    function updateLiveSensorUI() {
+      document.getElementById('live-elev').textContent = liveElev.toFixed(1);
+      document.getElementById('live-azim').textContent = liveAzim;
+    }
+
+    async function activatePhoneSensors() {
+      simMode = false;
+      document.getElementById('toggle-sim').checked = false;
+      document.getElementById('sim-panel').classList.add('hidden');
+
+      if (typeof DeviceOrientationEvent === 'undefined') {
+        showToast('Perangkat tanpa sensor orientasi. Mode Simulasi diaktifkan.', 'warning');
+        document.getElementById('toggle-sim').checked = true;
+        toggleSimMode(true);
+        return;
+      }
+
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== 'granted') {
+            showToast('Izin sensor ditolak.', 'error');
+            return;
+          }
+        }
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        const btn = document.getElementById('btn-sensor-hp');
+        btn.textContent = 'Sensor Aktif';
+        btn.className = 'ios-btn-green text-xs font-semibold px-4 py-2 rounded-full';
+        showToast('Sensor HP aktif. Bidik puncak penghalang.', 'success');
+      } catch (err) {
+        showToast('Gagal mengaktifkan sensor (akses via HTTPS/Vercel).', 'error');
+      }
+    }
+
+    function toggleSimMode(enabled) {
+      simMode = enabled;
+      document.getElementById('sim-panel').classList.toggle('hidden', !simMode);
+      if (simMode) updateSimSensor();
+    }
+
+    function updateSimSensor() {
+      liveElev = parseFloat(document.getElementById('sim-elev').value);
+      liveAzim = parseInt(document.getElementById('sim-azim').value, 10);
+      document.getElementById('sim-elev-val').textContent = `${liveElev.toFixed(1)}°`;
+      document.getElementById('sim-azim-val').textContent = `${liveAzim}°`;
+      updateLiveSensorUI();
+    }
+
+    function lockAndUseSensor() {
+      document.getElementById('obs-azim').value = liveAzim;
+      document.getElementById('obs-elev-override').value = liveElev.toFixed(1);
+      calcObstaclePreview();
+      showToast(`Nilai sensor diterapkan: α=${liveElev.toFixed(1)}°, Az=${liveAzim}°`, 'success');
+    }
+
+    // Automatic Obstacle Calculator
+    function calcObstaclePreview() {
+      const s = parseFloat(document.getElementById('input-tinggi-sensor').value) || 0;
+      const h = parseFloat(document.getElementById('obs-h').value);
+      const d = parseFloat(document.getElementById('obs-d').value);
+      const w = parseFloat(document.getElementById('obs-w').value);
+      const elevOverride = parseFloat(document.getElementById('obs-elev-override').value);
+
+      let alpha = 0;
+      let theta = 0;
+
+      if (!isNaN(elevOverride)) {
+        alpha = elevOverride;
+      } else if (!isNaN(h) && !isNaN(d) && d > 0) {
+        const effH = currentParam === 'angin' ? (s > 10 ? Math.max(0, h - (s - 10)) : h) : (h - s);
+        alpha = Math.max(0, Math.atan(effH / d) * (180 / Math.PI));
+      }
+
+      if (!isNaN(w) && !isNaN(d) && d > 0) {
+        theta = 2 * Math.atan(w / (2 * d)) * (180 / Math.PI);
+      }
+
+      document.getElementById('prev-alpha').textContent = `${alpha.toFixed(1)}°`;
+      document.getElementById('prev-theta').textContent = `${theta.toFixed(1)}°`;
+
+      const badge = document.getElementById('prev-badge');
+      if (isNaN(w) && isNaN(elevOverride)) {
+        badge.textContent = 'Menunggu Data';
+        badge.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-slate-200/80 text-slate-600';
+      } else if (theta >= 10 || (!isNaN(elevOverride) && isNaN(w))) {
+        badge.textContent = 'Penghalang (≥ 10°)';
+        badge.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-red-500/15 text-[#FF3B30]';
+      } else {
+        badge.textContent = 'Diabaikan (< 10°)';
+        badge.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700';
+      }
+
+      return { alpha, theta };
+    }
+
+    function addObstacle() {
+      const nama = document.getElementById('obs-nama').value.trim() || `Objek #${obstacles.length + 1}`;
+      const azim = parseFloat(document.getElementById('obs-azim').value) || 0;
+      const h = parseFloat(document.getElementById('obs-h').value) || 0;
+      const d = parseFloat(document.getElementById('obs-d').value) || 0;
+      const w = parseFloat(document.getElementById('obs-w').value) || 0;
+      const elevOverride = parseFloat(document.getElementById('obs-elev-override').value);
+
+      if (isNaN(elevOverride) && (d <= 0 || h <= 0)) {
+        showToast('Isi Tinggi (h) & Jarak (d), atau gunakan Nilai Sensor HP.', 'warning');
+        return;
+      }
+
+      const { alpha, theta } = calcObstaclePreview();
+      const isObstacle = (!isNaN(elevOverride) && w === 0) ? true : theta >= 10;
+
+      obstacles.push({
+        id: Date.now(),
+        nama,
+        azim,
+        h,
+        d,
+        w,
+        alpha: parseFloat(alpha.toFixed(1)),
+        theta: parseFloat(theta.toFixed(1)),
+        isObstacle
+      });
+
+      ['obs-nama', 'obs-h', 'obs-d', 'obs-w', 'obs-elev-override'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      calcObstaclePreview();
+      renderObstacles();
+      recalculateAll();
+      showToast(`"${nama}" ditambahkan.`, 'success');
+    }
+
+    function removeObstacle(id) {
+      obstacles = obstacles.filter((o) => o.id !== id);
+      renderObstacles();
+      recalculateAll();
+    }
+
+    function clearObstacles() {
+      obstacles = [];
+      renderObstacles();
+      recalculateAll();
+      showToast('Daftar penghalang dikosongkan.', 'info');
+    }
+
+    function renderObstacles() {
+      const list = document.getElementById('obs-list');
+      document.getElementById('obs-count').textContent = obstacles.length;
+
+      if (obstacles.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 ios-group">Belum ada penghalang dicatat (horizon terbuka 0°).</p>`;
+        return;
+      }
+
+      list.innerHTML = obstacles.map((o) => `
+        <div class="ios-group px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-900 truncate">${o.nama}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${o.isObstacle ? 'bg-red-500/15 text-[#FF3B30]' : 'bg-emerald-500/15 text-emerald-700'}">
+                ${o.isObstacle ? '≥10°' : '<10°'}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-mono mt-0.5">
+              Az:${o.azim}° • α:${o.alpha}° • θ:${o.theta}° ${o.h ? `• h:${o.h}m, d:${o.d}m` : ''}
+            </p>
+          </div>
+          <button onclick="removeObstacle(${o.id})" class="text-xs font-semibold text-[#FF3B30] px-2.5 py-1 rounded-full hover:bg-red-500/10 transition">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    // Tahap 4: WMO-No. 8 Annex 1.D Engine
+    function evaluateSiting() {
+      const s = parseFloat(document.getElementById('input-tinggi-sensor').value) || 0;
+      const validObs = obstacles.filter((o) => o.isObstacle);
+      const maxElev = validObs.length > 0 ? Math.max(...validObs.map((o) => o.alpha)) : 0;
+
+      let kelasNum = 1;
+      let flagS = false;
+      let reasons = [];
+      let uncertainty = 'Lokasi acuan (reference site)';
+
+      if (currentParam === 'suhu') {
+        const slope = parseFloat(document.getElementById('suhu-slope').value) || 0;
+        const veg = parseFloat(document.getElementById('suhu-veg').value) || 0;
+        const s100 = parseFloat(document.getElementById('s-100').value) || 0;
+        const s30 = parseFloat(document.getElementById('s-30').value) || 0;
+        const s10 = parseFloat(document.getElementById('s-10').value) || 0;
+        const s5 = parseFloat(document.getElementById('s-5').value) || 0;
+        const s3 = parseFloat(document.getElementById('s-3').value) || 0;
+
+        const k1 = slope < 19 && veg < 10 && s100 <= 10 && s10 <= 1 && maxElev <= 5;
+        const k2 = slope < 19 && veg < 10 && s30 <= 10 && s5 <= 1 && maxElev <= 7;
+        const k3 = veg < 25 && s10 <= 10 && s5 <= 5 && maxElev <= 7;
+        const k4 = s10 < 50 && s3 < 30 && maxElev <= 20;
+
+        if (k1) {
+          kelasNum = 1;
+          uncertainty = 'Lokasi acuan (reference site)';
+        } else if (k2) {
+          kelasNum = 2;
+          uncertainty = 'Pengaruh lingkungan kecil';
+          if (s100 > 10) reasons.push(`Fraksi S 100m (${s100}%) > 10%.`);
+          if (s10 > 1) reasons.push(`Fraksi S 10m (${s10}%) > 1%.`);
+          if (maxElev > 5) reasons.push(`Elevasi bayangan (${maxElev}°) > 5°.`);
+        } else if (k3) {
+          kelasNum = 3;
+          uncertainty = 'Tambahan ketidakpastian ≤ 1 °C';
+          if (slope >= 19) reasons.push(`Kemiringan lahan (${slope}°) ≥ 19°.`);
+          if (veg >= 10) reasons.push(`Vegetasi (${veg} cm) ≥ 10 cm.`);
+          if (s30 > 10) reasons.push(`Fraksi S 30m (${s30}%) > 10%.`);
+          if (s5 > 1) reasons.push(`Fraksi S 5m (${s5}%) > 1%.`);
+        } else if (k4) {
+          kelasNum = 4;
+          uncertainty = 'Tambahan ketidakpastian ≤ 2 °C';
+          if (veg >= 25) reasons.push(`Vegetasi (${veg} cm) ≥ 25 cm.`);
+          if (s10 > 10) reasons.push(`Fraksi S 10m (${s10}%) > 10%.`);
+          if (s5 > 5) reasons.push(`Fraksi S 5m (${s5}%) > 5%.`);
+          if (maxElev > 7) reasons.push(`Elevasi bayangan (${maxElev}°) > 7°.`);
+        } else {
+          kelasNum = 5;
+          uncertainty = 'Tambahan ketidakpastian ≤ 5 °C';
+          if (s10 >= 50) reasons.push(`Fraksi S 10m (${s10}%) ≥ 50%.`);
+          if (s3 >= 30) reasons.push(`Fraksi S 3m (${s3}%) ≥ 30%.`);
+          if (maxElev > 20) reasons.push(`Elevasi bayangan (${maxElev}°) > 20°.`);
+        }
+      } else if (currentParam === 'hujan') {
+        const slope = parseFloat(document.getElementById('hujan-slope').value) || 0;
+        const windShield = document.getElementById('input-wind-shield').checked;
+        const seragam = document.getElementById('hujan-seragam').checked;
+
+        const k1 = slope < 19 && ((windShield && maxElev <= 14) || (seragam && maxElev >= 14 && maxElev <= 26));
+        const k2 = slope < 19 && maxElev <= 26.5;
+        const k3 = slope <= 30 && maxElev <= 45;
+        const k4 = maxElev <= 63;
+
+        if (k1) {
+          kelasNum = 1;
+          uncertainty = 'Lokasi acuan (reference site)';
+        } else if (k2) {
+          kelasNum = 2;
+          uncertainty = 'Tambahan ketidakpastian ≤ 5%';
+          if (!windShield && !seragam) reasons.push('Tanpa Wind Shield & tanpa penghalang seragam 2–4h.');
+          if (windShield && maxElev > 14) reasons.push(`Elevasi penghalang (${maxElev}°) > 14°.`);
+        } else if (k3) {
+          kelasNum = 3;
+          uncertainty = 'Tambahan ketidakpastian ≤ 15%';
+          if (slope >= 19) reasons.push(`Kemiringan lahan (${slope}°) ≥ 19°.`);
+          if (maxElev > 26.5) reasons.push(`Elevasi penghalang (${maxElev}°) > 26,5° (jarak < 2h).`);
+        } else if (k4) {
+          kelasNum = 4;
+          uncertainty = 'Tambahan ketidakpastian ≤ 25%';
+          if (slope > 30) reasons.push(`Kemiringan lahan (${slope}°) > 30°.`);
+          if (maxElev > 45) reasons.push(`Elevasi penghalang (${maxElev}°) > 45° (jarak < 1h).`);
+        } else {
+          kelasNum = 5;
+          uncertainty = 'Tambahan ketidakpastian ≤ 100%';
+          reasons.push(`Elevasi penghalang (${maxElev}°) > 63° (jarak < 0,5h).`);
+        }
+      } else if (currentParam === 'angin') {
+        const z0 = parseInt(document.getElementById('input-z0').value, 10) || 3;
+        const maxElevK12 = Math.max(0, ...validObs.filter((o) => o.h === 0 || o.h >= 4).map((o) => o.alpha));
+        const maxElevK3 = Math.max(0, ...validObs.filter((o) => o.h === 0 || o.h >= 5).map((o) => o.alpha));
+        const maxElevK4 = Math.max(0, ...validObs.filter((o) => o.h === 0 || o.h >= 6).map((o) => o.alpha));
+
+        if (maxElevK12 <= 1.9 && z0 <= 4) {
+          kelasNum = 1;
+          uncertainty = 'Lokasi acuan (reference site)';
+        } else if (maxElevK12 <= 5.7 && z0 <= 5) {
+          kelasNum = 2;
+          uncertainty = 'Ketidakpastian ≤ 30% (dapat dikoreksi)';
+          if (maxElevK12 > 1.9) reasons.push(`Elevasi penghalang ≥4m (${maxElevK12}°) > 1,9°.`);
+          if (z0 > 4) reasons.push(`Kelas kekasaran medan (${z0}) > 4.`);
+        } else if (maxElevK3 <= 11.3) {
+          kelasNum = 3;
+          uncertainty = 'Ketidakpastian ≤ 50% (tak dapat dikoreksi)';
+          if (maxElevK12 > 5.7) reasons.push(`Elevasi penghalang (${maxElevK12}°) > 5,7°.`);
+          if (z0 > 5) reasons.push(`Kelas kekasaran medan (${z0}) > 5.`);
+        } else if (maxElevK4 <= 21.8) {
+          kelasNum = 4;
+          uncertainty = 'Tambahan ketidakpastian > 50%';
+          reasons.push(`Elevasi penghalang ≥5m (${maxElevK3}°) > 11,3°.`);
+        } else {
+          kelasNum = 5;
+          uncertainty = 'Ketidakpastian tidak dapat ditentukan';
+          reasons.push(`Elevasi penghalang ≥6m (${maxElevK4}°) > 21,8°.`);
+        }
+
+        if (s < 10) {
+          flagS = true;
+          if (kelasNum < 4) {
+            kelasNum = 4;
+            uncertainty = 'Tambahan ketidakpastian > 50% (Flag S)';
+          }
+          reasons.unshift(`Tinggi anemometer (${s} m) < 10 m → kelas dibatasi menjadi ${kelasNum}S.`);
+        }
+      } else if (currentParam === 'radiasi') {
+        const sub = document.getElementById('rad-subparam').value;
+        const reflektif = document.getElementById('rad-reflektif').checked;
+        const shadePct = parseFloat(document.getElementById('rad-shade-pct').value) || 0;
+        const lim = sub === 'direct' ? [3, 5, 7] : [5, 7, 10];
+
+        if (maxElev <= lim[0] && (sub === 'direct' || !reflektif)) {
+          kelasNum = 1;
+          uncertainty = 'Lokasi acuan (reference site)';
+        } else if (maxElev <= lim[1] && (sub === 'direct' || !reflektif)) {
+          kelasNum = 2;
+          uncertainty = 'Pengaruh lingkungan kecil';
+          if (maxElev > lim[0]) reasons.push(`Elevasi bayangan (${maxElev}°) > ${lim[0]}°.`);
+        } else if (maxElev <= lim[2]) {
+          kelasNum = 3;
+          uncertainty = 'Pengaruh lingkungan sedang';
+          if (maxElev > lim[1]) reasons.push(`Elevasi bayangan (${maxElev}°) > ${lim[1]}°.`);
+          if (reflektif && sub === 'global') reasons.push('Terdapat penghalang reflektif (albedo > 0,5).');
+        } else if (shadePct <= 30) {
+          kelasNum = 4;
+          uncertainty = 'Terbayang ≤ 30% waktu siang';
+          reasons.push(`Elevasi bayangan (${maxElev}°) > ${lim[2]}° (terbayang ${shadePct}%).`);
+        } else {
+          kelasNum = 5;
+          uncertainty = 'Terbayang > 30% waktu siang';
+          reasons.push(`Waktu terbayang (${shadePct}%) > 30% waktu siang.`);
+        }
+      }
+
+      if (reasons.length === 0) reasons.push('Semua kriteria Kelas 1 WMO-No. 8 Annex 1.D terpenuhi.');
+
+      return {
+        paramKey: currentParam,
+        paramName: PARAM_CONFIG[currentParam].name,
+        alat: PARAM_CONFIG[currentParam].alat,
+        s,
+        kelasNum,
+        kelasLabel: flagS ? `${kelasNum}S` : `${kelasNum}`,
+        maxElev,
+        uncertainty,
+        reasons
+      };
+    }
+
+    function recalculateAll() {
+      const res = evaluateSiting();
+      lastResult = res;
+
+      document.getElementById('res-param-name').textContent = res.paramName;
+      document.getElementById('res-alat-name').textContent = `Alat: ${res.alat} (s = ${res.s} m)`;
+      document.getElementById('res-class-val').textContent = res.kelasLabel;
+      document.getElementById('res-uncertainty').textContent = res.uncertainty;
+      document.getElementById('res-max-elev').textContent = `${res.maxElev.toFixed(1)}°`;
+
+      const badge = document.getElementById('res-class-badge');
+      const colorMap = {
+        1: 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30',
+        2: 'bg-blue-500/15 text-blue-800 border-blue-500/30',
+        3: 'bg-amber-500/15 text-amber-800 border-amber-500/30',
+        4: 'bg-orange-500/15 text-orange-800 border-orange-500/30',
+        5: 'bg-red-500/15 text-[#FF3B30] border-red-500/30'
+      };
+      badge.className = `px-5 py-2.5 rounded-[20px] text-center border ${colorMap[res.kelasNum]}`;
+      document.getElementById('res-reasons').innerHTML = res.reasons.map((r) => `<li>${r}</li>`).join('');
+    }
+
+    // Rekap Stasiun
+    function saveToRekap() {
+      if (!lastResult) recalculateAll();
+      const lokasi = document.getElementById('input-lokasi').value.trim() || 'Stasiun Tanpa Nama';
+      const petugas = document.getElementById('input-petugas').value.trim() || '-';
+      const tanggal = document.getElementById('input-tanggal').value || '-';
+      const lat = document.getElementById('input-lat').value.trim() || '-';
+      const lon = document.getElementById('input-lon').value.trim() || '-';
+
+      const entry = {
+        id: Date.now(),
+        lokasi,
+        petugas,
+        tanggal,
+        lat,
+        lon,
+        obstaclesSnapshot: JSON.parse(JSON.stringify(obstacles)),
+        ...lastResult
+      };
+      const idx = rekapList.findIndex((item) => item.paramKey === entry.paramKey);
+      if (idx >= 0) rekapList[idx] = entry;
+      else rekapList.push(entry);
+
+      try { localStorage.setItem('wmo_siting_rekap_ios27', JSON.stringify(rekapList)); } catch (e) {}
+      renderRekap();
+      showToast(`${entry.paramName} (Kelas ${entry.kelasLabel}) disimpan!`, 'success');
+    }
+
+    function deleteRekap(id) {
+      rekapList = rekapList.filter((item) => item.id !== id);
+      try { localStorage.setItem('wmo_siting_rekap_ios27', JSON.stringify(rekapList)); } catch (e) {}
+      renderRekap();
+    }
+
+    function renderRekap() {
+      const dot = document.getElementById('badge-rekap-dot');
+      if (rekapList.length > 0) {
+        dot.textContent = rekapList.length;
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+
+      const list = document.getElementById('rekap-list');
+      const globalEl = document.getElementById('global-class-val');
+      const globalBadge = document.getElementById('global-class-badge');
+      const headerBadge = document.getElementById('header-global-badge');
+      const infoEl = document.getElementById('rekap-station-info');
+
+      if (rekapList.length === 0) {
+        list.innerHTML = `<p class="text-[13px] text-slate-400 text-center py-4 ios-group">Simpan hasil tiap parameter untuk menghitung Kelas Global WMO resmi.</p>`;
+        globalEl.textContent = '-';
+        globalBadge.className = 'px-4 py-2 rounded-2xl bg-slate-900 text-white text-center shrink-0 shadow-sm transition-colors';
+        headerBadge.textContent = 'WMO: -';
+        headerBadge.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-slate-900/90 text-white shadow-sm active:scale-95 transition whitespace-nowrap';
+        infoEl.textContent = 'Belum ada data tersimpan.';
+        return;
+      }
+
+      const latest = rekapList[rekapList.length - 1];
+      infoEl.textContent = `${latest.lokasi} • ${latest.tanggal}`;
+      const maxClass = Math.max(...rekapList.map((r) => r.kelasNum));
+      globalEl.textContent = `Kelas ${maxClass}`;
+      headerBadge.textContent = `WMO: K${maxClass}`;
+
+      const globalColorMap = {
+        1: 'bg-emerald-600 text-white',
+        2: 'bg-[#007AFF] text-white',
+        3: 'bg-amber-500 text-white',
+        4: 'bg-orange-500 text-white',
+        5: 'bg-[#FF3B30] text-white'
+      };
+      globalBadge.className = `px-4 py-2 rounded-2xl text-center shrink-0 shadow-sm transition-colors ${globalColorMap[maxClass]}`;
+      headerBadge.className = `text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow-sm active:scale-95 transition whitespace-nowrap ${globalColorMap[maxClass]}`;
+
+      const pillColorMap = {
+        1: 'bg-emerald-500/15 text-emerald-800',
+        2: 'bg-blue-500/15 text-blue-800',
+        3: 'bg-amber-500/15 text-amber-800',
+        4: 'bg-orange-500/15 text-orange-800',
+        5: 'bg-red-500/15 text-[#FF3B30]'
+      };
+
+      list.innerHTML = rekapList.map((r) => `
+        <div class="ios-group px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-900">${r.paramName}</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${pillColorMap[r.kelasNum]}">Kelas ${r.kelasLabel}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">${r.reasons[0]}</p>
+          </div>
+          <button onclick="deleteRekap(${r.id})" class="text-xs font-semibold text-[#FF3B30] px-2 py-1 rounded-full hover:bg-red-500/10 transition shrink-0">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    // Export Laporan Resmi PDF (jsPDF + AutoTable)
+    function exportPDF() {
+      if (rekapList.length === 0) {
+        showToast('Simpan minimal 1 parameter ke rekap dulu.', 'warning');
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Library PDF belum termuat. Periksa koneksi internet.', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const latest = rekapList[rekapList.length - 1];
+      const maxClass = Math.max(...rekapList.map((r) => r.kelasNum));
+
+      // Kop Laporan
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('LAPORAN SURVEI SITING STASIUN PENGAMATAN PERMUKAAN', 105, 18, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text('Acuan: WMO-No. 8 (Edisi 2024) Volume I Lampiran 1.D / ISO 19289:2014(E)', 105, 24, { align: 'center' });
+      doc.setLineWidth(0.5);
+      doc.line(14, 28, 196, 28);
+
+      // Identitas Stasiun
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('I. IDENTITAS STASIUN & SURVEI', 14, 36);
+      doc.setFont('helvetica', 'normal');
+      const infoRows = [
+        ['Nama Stasiun / Lokasi', `: ${latest.lokasi}`],
+        ['Nama Petugas', `: ${latest.petugas || '-'}`],
+        ['Tanggal Survei', `: ${latest.tanggal}`],
+        ['Koordinat Garmin 66s', `: ${latest.lat}, ${latest.lon}`],
+        ['Kelas Global WMO Resmi', `: KELAS ${maxClass} (Nilai Maksimum Parameter)`]
+      ];
+      let y = 42;
+      infoRows.forEach(([label, val]) => {
+        doc.setFont('helvetica', 'bold');
+        doc.text(label, 14, y);
+        doc.setFont('helvetica', 'normal');
+        doc.text(val, 62, y);
+        y += 6;
+      });
+
+      // Tabel Kelas per Parameter
+      doc.setFont('helvetica', 'bold');
+      doc.text('II. RINGKASAN KLASIFIKASI PER PARAMETER', 14, y + 4);
+      doc.autoTable({
+        startY: y + 8,
+        head: [['Parameter', 'Alat', 's (m)', 'Elev. Maks', 'Kelas', 'Faktor Penyebab / Catatan']],
+        body: rekapList.map((r) => [
+          r.paramName,
+          r.alat,
+          r.s,
+          `${r.maxElev.toFixed(1)}°`,
+          `Kelas ${r.kelasLabel}`,
+          r.reasons.join('; ')
+        ]),
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold' },
+        columnStyles: { 4: { fontStyle: 'bold', halign: 'center' } }
+      });
+
+      // Tabel Daftar Penghalang (jika ada)
+      const allObs = [];
+      rekapList.forEach((r) => {
+        (r.obstaclesSnapshot || []).forEach((o) => {
+          allObs.push([r.paramName, o.nama, `${o.azim}°`, `${o.h} m`, `${o.d} m`, `${o.alpha}°`, `${o.theta}°`, o.isObstacle ? 'Ya (>=10°)' : 'Diabaikan']);
+        });
+      });
+
+      const finalY = doc.lastAutoTable.finalY + 10;
+      doc.setFont('helvetica', 'bold');
+      doc.text('III. DAFTAR PENGHALANG TERCATAT', 14, finalY);
+      if (allObs.length > 0) {
+        doc.autoTable({
+          startY: finalY + 4,
+          head: [['Parameter', 'Objek', 'Azimut', 'Tinggi', 'Jarak', 'Elevasi', 'Lebar', 'Status']],
+          body: allObs,
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [51, 65, 85], textColor: 255 }
+        });
+      } else {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text('Tidak ada penghalang dicatat (horizon terbuka 0°).', 14, finalY + 6);
+      }
+
+      const safeName = latest.lokasi.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30);
+      doc.save(`Laporan_Siting_WMO_${safeName}_${latest.tanggal}.pdf`);
+      showToast('Laporan PDF berhasil diunduh.', 'success');
+    }
+
+    // Export Laporan TXT Terstruktur
+    function exportTXT() {
+      if (rekapList.length === 0) {
+        showToast('Simpan minimal 1 parameter ke rekap dulu.', 'warning');
+        return;
+      }
+      const latest = rekapList[rekapList.length - 1];
+      const maxClass = Math.max(...rekapList.map((r) => r.kelasNum));
+
+      let txt = `============================================================\n`;
+      txt += `LAPORAN SURVEI SITING STASIUN PENGAMATAN PERMUKAAN\n`;
+      txt += `Acuan: WMO-No. 8 (2024) Vol. I Lampiran 1.D / ISO 19289:2014\n`;
+      txt += `============================================================\n\n`;
+      txt += `Nama Stasiun   : ${latest.lokasi}\n`;
+      txt += `Nama Petugas   : ${latest.petugas || '-'}\n`;
+      txt += `Tanggal Survei : ${latest.tanggal}\n`;
+      txt += `Koordinat GPS  : ${latest.lat}, ${latest.lon}\n`;
+      txt += `KELAS GLOBAL   : KELAS ${maxClass} (Nilai Maksimum Parameter)\n\n`;
+      txt += `------------------------------------------------------------\n`;
+      txt += `RINCIAN KLASIFIKASI PER PARAMETER\n`;
+      txt += `------------------------------------------------------------\n`;
+
+      rekapList.forEach((r, idx) => {
+        txt += `${idx + 1}. ${r.paramName} (${r.alat})\n`;
+        txt += `   - Kelas Siting    : Kelas ${r.kelasLabel}\n`;
+        txt += `   - Tinggi Sensor s : ${r.s} m\n`;
+        txt += `   - Elevasi Maks    : ${r.maxElev.toFixed(1)} deg\n`;
+        txt += `   - Ketidakpastian  : ${r.uncertainty}\n`;
+        txt += `   - Faktor Penyebab : ${r.reasons.join('; ')}\n`;
+        if (r.obstaclesSnapshot && r.obstaclesSnapshot.length > 0) {
+          txt += `   - Penghalang      :\n`;
+          r.obstaclesSnapshot.forEach((o) => {
+            txt += `     * ${o.nama} | Az:${o.azim} deg | h:${o.h}m, d:${o.d}m | Elev:${o.alpha} deg | Lebar:${o.theta} deg (${o.isObstacle ? 'Penghalang' : 'Diabaikan'})\n`;
+          });
+        }
+        txt += `\n`;
+      });
+
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = latest.lokasi.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30);
+      a.href = url;
+      a.download = `Laporan_Siting_WMO_${safeName}_${latest.tanggal}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Laporan TXT berhasil diunduh.', 'success');
+    }
+
+    // Copy WhatsApp Summary
+    function copySummary() {
+      if (rekapList.length === 0) {
+        showToast('Simpan minimal 1 parameter ke rekap dulu.', 'warning');
+        return;
+      }
+      const latest = rekapList[rekapList.length - 1];
+      const maxClass = Math.max(...rekapList.map((r) => r.kelasNum));
+
+      let text = `*LAPORAN SURVEI SITING WMO-No. 8 (ANNEX 1.D)*\n`;
+      text += `Lokasi: ${latest.lokasi}\n`;
+      text += `Petugas: ${latest.petugas || '-'}\n`;
+      text += `Tanggal: ${latest.tanggal}\n`;
+      text += `Koordinat: ${latest.lat}, ${latest.lon}\n`;
+      text += `*Kelas Global WMO Resmi: Kelas ${maxClass}*\n\n`;
+      text += `*Rincian per Parameter:*\n`;
+      rekapList.forEach((r) => {
+        text += `• *${r.paramName}* (${r.alat}): *Kelas ${r.kelasLabel}*\n`;
+        text += `  Ket: ${r.reasons[0]}\n`;
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ringkasan WhatsApp disalin ke clipboard.', 'success');
+      } catch (e) {
+        showToast('Gagal menyalin ringkasan.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Reset Survei Baru (Two-Tap Confirmation, No confirm())
+    function resetSurvey() {
+      const label = document.getElementById('reset-label');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        label.textContent = 'Ketuk Lagi untuk Reset';
+        showToast('Ketuk tombol Reset sekali lagi untuk memulai survei baru.', 'warning');
+        setTimeout(() => {
+          resetConfirmPending = false;
+          label.textContent = 'Reset Survei Baru';
+        }, 4000);
+        return;
+      }
+
+      resetConfirmPending = false;
+      label.textContent = 'Reset Survei Baru';
+      obstacles = [];
+      rekapList = [];
+      try {
+        localStorage.removeItem('wmo_siting_rekap_ios27');
+        localStorage.removeItem('wmo_siting_identity_v1');
+      } catch (e) {}
+
+      document.getElementById('input-lokasi').value = '';
+      document.getElementById('input-petugas').value = '';
+      document.getElementById('input-lat').value = '';
+      document.getElementById('input-lon').value = '';
+      document.getElementById('input-tanggal').value = new Date().toISOString().split('T')[0];
+
+      renderObstacles();
+      renderRekap();
+      recalculateAll();
+      goToStep(1);
+      showToast('Data survei berhasil direset.', 'success');
+    }
+  </script>
+</body>
+</html>
